@@ -1,13 +1,12 @@
 /* Festive season layer for adarna.us (Christmas 2026). Opt in per page with festive.css + this file.
    Adds: falling snow (canvas), a twinkling light garland under the nav, snow caps and hanging ornaments
-   on the home cards, a snowy-hills scene above the footer and a snow on/off switch.
-   It switches itself off after the season (END), with ?festive=off, or when the visitor turns snow off
-   (remembered in localStorage). Reduced-motion visitors get the decorations but no falling snow or twinkle.
+   on the home cards, and a snowy-hills scene above the footer.
+   It switches itself off after the season (END) or with ?festive=off. Reduced-motion visitors get the decorations but no falling snow or twinkle.
    Everything is aria-hidden decoration; nothing here changes the page's content or layout. */
 (function () {
   'use strict';
   var END = new Date('2027-01-07T00:00:00');
-  var KEY = 'adarna.festive.snow';
+  try { localStorage.removeItem('adarna.festive.snow'); } catch (_) {}   // the old on/off switch's setting
   try {
     if (new Date() >= END || /[?&]festive=off\b/.test(location.search)) return;
   } catch (_) { return; }
@@ -19,9 +18,7 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NS = 'http://www.w3.org/2000/svg';
 
-  function store(get, val) {
-    try { return get ? localStorage.getItem(KEY) : localStorage.setItem(KEY, val); } catch (_) { return null; }
-  }
+
   function svg(tag, attrs) {
     var n = document.createElementNS(NS, tag);
     for (var k in attrs) n.setAttribute(k, attrs[k]);
@@ -87,7 +84,7 @@
     var el = deco('festive-sleigh', SLEIGH);
     document.body.appendChild(el);
     var fly = function () {
-      if (document.hidden || root.classList.contains('festive-snow-off')) { setTimeout(fly, 8000); return; }
+      if (document.hidden) { setTimeout(fly, 8000); return; }
       el.style.top = (12 + Math.random() * 22) + 'vh';
       el.classList.remove('is-flying');
       void el.offsetWidth;
@@ -300,40 +297,14 @@
     else if (running) { raf = requestAnimationFrame(frame); }
   });
 
-  /* ---------- snow on/off switch ---------- */
-  function toggle() {
-    if (reduced) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'festive-toggle';
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.9 6.5l14.2 11M4.9 17.5l14.2-11M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>';
-    var set = function (on) {
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('aria-label', on ? 'Turn snow off' : 'Turn snow on');
-      b.title = on ? 'Turn snow off' : 'Turn snow on';
-      root.classList.toggle('festive-snow-off', !on);
-      if (on) startSnow(); else stopSnow();
-    };
-    b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true';
-      store(false, on ? 'on' : 'off');
-      set(on);
-    });
-    // On phones a button pinned to the bottom makes iPhone Safari paint its bottom bar solid white, so there
-    // the switch sits in the winter scene under the greeting instead.
-    var spot = window.matchMedia && window.matchMedia('(max-width: 768px)').matches && document.querySelector('.festive-scene');
-    if (spot) { b.classList.add('is-inline'); spot.insertBefore(b, spot.querySelector('svg')); }
-    else document.body.appendChild(b);
-    set(store(true) !== 'off');
-  }
-
+  /* ---------- a little snow resting on the home card buttons ---------- */
   function buttons() {
     var list = document.querySelectorAll('.card-btn, [data-festive-btn]');
     for (var i = 0; i < list.length; i++) list[i].classList.add('festive-btn-snow');
   }
 
   function init() {
-    garland(); cards(); scene(); touches(); buttons(); toggle(); sleigh();
+    garland(); cards(); scene(); touches(); buttons(); sleigh(); startSnow();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

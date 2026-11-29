@@ -126,33 +126,14 @@ html.festive body.at-dark .festive-greeting { color: #a1a1a6; }
 html.festive body.at-dark .festive-hill { fill: #2c2c2e; filter: none; }
 html.festive body.at-dark .festive-hill-back { fill: #1c1c1e; }
 html.festive body.at-dark .festive-snowball { fill: #f5f5f7; stroke: #3a3a3c; }
-html.festive body.at-dark .festive-toggle { background: rgba(40, 40, 42, 0.86); }
 html.festive body.at-dark .festive-wire { stroke: #6e6e73; }
 html.festive body.at-testing .festive-sleigh,
 html.festive body.at-testing .festive-garland,
-html.festive body.at-testing .festive-toggle,
 html.festive body.at-testing .festive-scene { display: none; }
 
 /* A small snowflake before the announcement */
 html.festive .festive-flake-icon { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
 html.festive .festive-flake-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: #5b8fd6; stroke-width: 2; stroke-linecap: round; }
-
-/* Snow on/off switch */
-html.festive .festive-toggle {
-  position: fixed; left: 16px; bottom: 16px; z-index: 90; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  background: rgba(255, 255, 255, 0.86); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.1);
-  -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-html.festive .festive-toggle:hover { transform: scale(1.06); }
-html.festive .festive-toggle:focus-visible { outline: 2px solid #0071e3; outline-offset: 3px; }
-html.festive .festive-toggle svg { width: 18px; height: 18px; fill: none; stroke: #2f80ed; stroke-width: 2; stroke-linecap: round; }
-html.festive.festive-snow-off .festive-toggle svg { stroke: #a1a1a6; }
-html.festive .festive-toggle.is-inline {
-  position: static; display: flex; margin: 10px auto 4px; pointer-events: auto;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-}
 
 @media (max-width: 768px) {
   html.festive .festive-snowcap { height: 20px; }
