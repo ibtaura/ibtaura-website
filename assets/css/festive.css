@@ -3,7 +3,8 @@
 
 /* Falling snow: above the content, below the nav (z 100), never catches clicks */
 html.festive .festive-snow {
-  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  /* stops 2 px short of the bottom edge: iPhone Safari paints its bottom bar solid behind elements pinned there */
+  position: fixed; left: 0; top: 0; width: 100%; height: calc(100% - 2px); z-index: 60; pointer-events: none;
 }
 html.festive .festive-snow[hidden] { display: none; }
 
@@ -28,6 +29,13 @@ html.festive .festive-fairy {
   html.festive .navbar { top: 60px; }
 }
 @media (max-width: 768px) {
+  /* Phones: the snow stops 72 px above the bottom edge and fades out, so nothing pinned sits by Safari's
+     bottom toolbar (iPhone Safari paints that bar solid white behind elements pinned to the bottom). */
+  html.festive .festive-snow {
+    height: calc(100% - 72px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  }
   html.festive .festive-garland { top: 48px; }       /* hangs from the bottom of the phone nav bar */
   html.festive .navbar.m-open ~ .festive-garland { opacity: 0; }
 }
@@ -141,8 +149,14 @@ html.festive .festive-toggle:hover { transform: scale(1.06); }
 html.festive .festive-toggle:focus-visible { outline: 2px solid #0071e3; outline-offset: 3px; }
 html.festive .festive-toggle svg { width: 18px; height: 18px; fill: none; stroke: #2f80ed; stroke-width: 2; stroke-linecap: round; }
 html.festive.festive-snow-off .festive-toggle svg { stroke: #a1a1a6; }
+html.festive .festive-toggle.is-inline {
+  position: static; display: flex; margin: 10px auto 4px; pointer-events: auto;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
 
 @media (max-width: 768px) {
+  html.festive .festive-snowcap { height: 20px; }
+  html.festive .festive-snowcap svg { transform: scaleY(0.55); transform-origin: top; }
   html.festive .festive-baubles { width: 84px; height: 84px; }
   html.festive .festive-holly { width: 70px; height: 48px; top: 8px; }
   html.festive .festive-right { right: 16px; }

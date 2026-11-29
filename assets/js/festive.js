@@ -13,6 +13,7 @@
   } catch (_) { return; }
 
   var root = document.documentElement;
+  var phone = function () { return !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches); };
   var dark = function () { return document.body && document.body.classList.contains('at-dark'); };
   root.classList.add('festive');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,7 +221,7 @@
   var canvas, ctx, flakes = [], raf = 0, running = false, W = 0, H = 0, dpr = 1;
   function sizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    W = window.innerWidth; H = Math.max(0, window.innerHeight - (phone() ? 72 : 2));
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -318,7 +319,11 @@
       store(false, on ? 'on' : 'off');
       set(on);
     });
-    document.body.appendChild(b);
+    // On phones a button pinned to the bottom makes iPhone Safari paint its bottom bar solid white, so there
+    // the switch sits in the winter scene under the greeting instead.
+    var spot = window.matchMedia && window.matchMedia('(max-width: 768px)').matches && document.querySelector('.festive-scene');
+    if (spot) { b.classList.add('is-inline'); spot.insertBefore(b, spot.querySelector('svg')); }
+    else document.body.appendChild(b);
     set(store(true) !== 'off');
   }
 

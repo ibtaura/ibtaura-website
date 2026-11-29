@@ -86,9 +86,12 @@
   <style>
     /* The phone in the top card keeps its own shape inside the card */
     .desktop-feature-card.desktop-devices.mobile-device img { width: auto; height: 84%; max-width: 90%; object-fit: contain; }
+    /* Phones: the Desktop page zooms its big row images to 130% (wide Mac screens); the framed iPhones here
+       would lose their top and bottom, so they stay at full size. */
+    @media (max-width: 480px) { .desktop-row > .desktop-feature .desktop-feature-card img { transform: none; } }
     .sample-note { max-width: 1100px; width: calc(100% - 48px); margin: 16px auto 0; font-size: 13px; color: #86868b; text-align: center; }
   </style>
-  <link rel="stylesheet" href="/assets/css/festive.css?v=9" />
+  <link rel="stylesheet" href="/assets/css/festive.css?v=11" />
 </head>
 <body>
 
@@ -462,6 +465,6 @@
   <!-- Cookie consent + analytics -->
   <script src="/assets/js/analytics-config.js?v=1"></script>
   <script src="/assets/js/consent.js?v=1" defer></script>
-  <script src="/assets/js/festive.js?v=11" defer></script>
+  <script src="/assets/js/festive.js?v=13" defer></script>
 </body>
 </html>
