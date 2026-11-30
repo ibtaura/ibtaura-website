@@ -15,7 +15,7 @@ Each page's <link rel="canonical"> is compared with that URL and any mismatch is
     (a theme, nav, footer or stylesheet-version change that says nothing about any one page),
     or, while the site was small, at least half of the public pages that existed then
     (SITEWIDE_MIN_SHARE, and at least SITEWIDE_SHARE_FLOOR = 10 files);
-  - a commit message containing [sitewide] forces site-wide, [content] forces a normal commit
+  - [sitewide] in the commit subject (first line) forces site-wide, [content] forces a normal commit
     (CONTENT_COMMITS lists past site-wide commits that count as content for some pages, e.g. articles/)
     ([sitewide] wins if both appear);
   - the commit that created a page always counts for that page, even when it is site-wide;
@@ -131,9 +131,10 @@ def sitewide_flags(commits, skip):
                 live -= is_public_html(new, skip)
             if status != 'D':
                 pages += is_public_html(new, skip)
-        if SITEWIDE_TAG_RE.search(msg):
+        subject = msg.strip().splitlines()[0] if msg.strip() else ''  # tags count only in the first line, not in prose below
+        if SITEWIDE_TAG_RE.search(subject):
             wide = True
-        elif CONTENT_TAG_RE.search(msg):
+        elif CONTENT_TAG_RE.search(subject):
             wide = False
         else:
             wide = (pages >= SITEWIDE_MIN_PAGES or
