@@ -4,7 +4,9 @@
 //   const board = mountBoard(el, { variant: 'full' });                         // /attention-test/leaderboard (top 100)
 //   board.offerJoin(run, scoreRun(run));                                       // after each valid run
 //
-// Playing and sharing never need an account; Google sign-in (Supabase Auth) is only for joining the board.
+// Playing and sharing never need an account. The global board needs no Google either (30 Nov 2026): a guest types a
+// display name and joins with a Supabase anonymous sign-in. Google sign-in (Supabase Auth) is only for the Friends
+// board and the launch email; a guest who continues with Google keeps their scores (linkIdentity, same user id).
 // The browser never sends a score: it sends the raw run, and the submit-score Edge Function re-scores it.
 // While supabase-config.js is empty this renders a "Leaderboard opens soon" card and loads nothing.
 // All text goes in with textContent / text nodes, never innerHTML (display names are user input).
@@ -243,6 +245,16 @@ function fillShareName(name) {
   storeSet(ls, SHARE_NAME_KEY, clampName(name));
 }
 
+function storedShareName() {
+  const ls = local();
+  return (ls && storeGet(ls, SHARE_NAME_KEY)) || '';
+}
+
+function saveShareName(name) {
+  const ls = local();
+  if (ls && name) storeSet(ls, SHARE_NAME_KEY, clampName(name));
+}
+
 function clearOwnCode() {
   const ls = local();
   if (ls) storeRemove(ls, FRIEND_CODE_KEY);
@@ -387,8 +399,8 @@ function createBoard(el, variant) {
   let session = null;
   let profile = null;
   let scope = 'global';
-  // The small board on the game page shows this week (fuller than today); the full page starts on today.
-  let period = variant === 'full' ? 'today' : 'week';
+  // Both boards open on all time (owner, 30 Nov 2026).
+  let period = 'all';
   let device = 'all';
   let loadSeq = 0;
   let flashNext = false;
@@ -398,6 +410,12 @@ function createBoard(el, variant) {
   let best = null; // { score, level } of the caller's best valid play (all time), or null
   let bestSeq = 0;
   let bestBusy = false;
+
+  /** A guest: the anonymous Supabase user made by "Put me on the board" (no Google, no email). */
+  const isGuest = () => Boolean(session && session.user && session.user.is_anonymous === true);
+  /** Signed in with Google (friends, launch email, sign-out all need this). */
+  const isMember = () => Boolean(session) && !isGuest();
+  const authKey = (s) => (s && s.user ? `${s.user.id}:${s.user.is_anonymous === true}` : null);
 
   // Notice slot: the join card, "Saving…", "You're #N today" or an error.
   const notice = h('div', { class: 'atb-notice', hidden: true });
@@ -461,6 +479,16 @@ function createBoard(el, variant) {
   const whoName = h('strong', { class: 'atb-who-name' });
   const editBtn = h('button', { type: 'button', class: 'atb-link', text: 'Edit name', onclick: () => openEdit() });
   const signOutBtn = h('button', { type: 'button', class: 'atb-link', text: 'Sign out', onclick: () => signOut() });
+  // Guests: no Sign out (a guest can't sign back in), but a way to move the entry to Google for friends.
+  const upgradeMsg = h('p', { class: 'atb-form-msg', role: 'status' });
+  const upgradeBox = h('div', { class: 'atb-upgrade', hidden: true },
+    h('p', { class: 'atb-hint', text: 'You’re on the board as a guest on this browser. Continue with Google to add friends and keep your scores on any device.' }),
+    googleButton(upgradeMsg, () => {
+      track('guest_upgrade_click');
+      return startGoogle(null);
+    }),
+    upgradeMsg,
+  );
   const removeBtn = h('button', { type: 'button', class: 'atb-link atb-danger', text: 'Remove my data', onclick: () => removeData() });
   const showInput = h('input', {
     type: 'checkbox',
@@ -501,18 +529,22 @@ function createBoard(el, variant) {
   const bestField = h('input', { type: 'text', class: 'atb-input atb-copy-field', readonly: '', 'aria-label': 'Your score link', hidden: true });
   const bestMsg = h('p', { class: 'atb-form-msg', role: 'status' });
   const bestBox = h('div', { class: 'atb-best-box', hidden: true }, h('div', { class: 'atb-copy' }, bestLead, bestBtn, bestField, bestMsg));
+  const inviteBox = h('div', { class: 'atb-invite-box' }, copyControls('Invite friends: anyone who opens your link and joins shows up on your Friends board.'));
+  const whoLead = document.createTextNode('Signed in as ');
+  const mailLabel = h('label', { class: 'atb-check' }, mailInput, h('span', { text: 'Email me when Clarus Health launches' }));
   const account = h('div', { class: 'atb-account', hidden: true },
     h('div', { class: 'atb-share-boxes' },
       bestBox,
-      h('div', { class: 'atb-invite-box' }, copyControls('Invite friends: anyone who opens your link and joins shows up on your Friends board.')),
+      inviteBox,
     ),
-    h('p', { class: 'atb-who' }, 'Signed in as ', whoName),
+    h('p', { class: 'atb-who' }, whoLead, whoName),
     h('div', { class: 'atb-actions' }, editBtn, signOutBtn), // owner: no Remove my data button; deletion is by email (privacy policy)
     editForm,
     h('label', { class: 'atb-check atb-switch' }, showInput, h('span', { text: 'Show me on the global board' })),
     h('p', { class: 'atb-hint atb-switch-hint', id: `${uid}-show-hint`, text: 'Friends always see your best score.' }),
-    h('label', { class: 'atb-check' }, mailInput, h('span', { text: 'Email me when Clarus Health launches' })),
+    mailLabel,
     accountMsg,
+    upgradeBox,
   );
 
   const sub = h('p', { class: 'atb-sub' });
@@ -575,12 +607,13 @@ function createBoard(el, variant) {
   }
 
   function showJoin(run, result, message = '') {
-    // Opt-in: unticked by default. Unticked sends launchEmails: false, and submit-score then leaves launch_emails alone
-    // (false for a new profile; an earlier opt-in is changed only with the account panel's switch).
+    // Two ways in (owner, 30 Nov 2026): a name only (a guest, global board) or Google (also friends and the launch
+    // email). The launch-email box is opt-in, unticked by default; it applies to the Google path only.
     const mail = h('input', { type: 'checkbox', checked: false });
     const msg = h('p', { class: 'atb-form-msg', role: 'status', text: message });
-    // Came from friends' links: they are added on sign-in (opening the link is the consent). The box, ticked by
-    // default, is the opt-out: unticking it marks those invites declined in localStorage, so the choice survives
+    const guestMsg = h('p', { class: 'atb-form-msg', role: 'alert' });
+    // Came from friends' links: they are added on Google sign-in (opening the link is the consent). The box, ticked
+    // by default, is the opt-out: unticking it marks those invites declined in localStorage, so the choice survives
     // the Google round trip; ticking it again clears the mark.
     const invites = liveList();
     const codes = invites.map((invite) => invite.code);
@@ -591,8 +624,32 @@ function createBoard(el, variant) {
         if (!friendBox.checked) track('friend_invite_dismissed');
       });
     }
+    const nameId = `${uid}-guest-name`;
+    const guestName = h('input', {
+      type: 'text',
+      id: nameId,
+      class: 'atb-input',
+      maxlength: '24',
+      autocomplete: 'nickname',
+      spellcheck: 'false',
+      placeholder: 'Your name, like Priya S.',
+    });
+    guestName.value = storedShareName();
+    const guestBtn = h('button', { type: 'submit', class: 'atb-btn atb-btn-primary', text: 'Put me on the board' });
+    const guestForm = h('form', { class: 'atb-guest', novalidate: '' },
+      h('label', { class: 'atb-label', for: nameId, text: 'Name on the board' }),
+      h('div', { class: 'atb-edit-row' }, guestName, guestBtn),
+      guestMsg,
+    );
+    guestForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (guestBtn.disabled) return;
+      guestBtn.disabled = true;
+      const ok = await joinAsGuest(run, guestName.value, guestMsg);
+      if (!ok) guestBtn.disabled = false;
+    });
     const button = googleButton(msg, () => {
-      track('leaderboard_join_click');
+      track('leaderboard_join_click', { method: 'google' });
       return startGoogle({ run, launchEmails: mail.checked });
     });
     showNotice(
@@ -603,17 +660,64 @@ function createBoard(el, variant) {
         ),
         h('div', { class: 'atb-join-body' },
           h('h2', { class: 'atb-status-title', text: 'Join the leaderboard' }),
-          h('p', { class: 'atb-status-text', text: 'Would you like to see your rank? We only ever show a display name, like “Priya S.”' }),
+          h('p', { class: 'atb-status-text', text: 'Pick a name to show next to your score. No sign-in needed.' }),
+          guestForm,
+          h('p', { class: 'atb-or', text: 'Or continue with Google to add friends:' }),
           button,
           friendBox
             ? h('label', { class: 'atb-check' }, friendBox, h('span', { text: `Add ${inviteTarget(invites)}` }))
             : null,
           h('label', { class: 'atb-check' }, mail, h('span', { text: 'Email me when Clarus launches' })),
-          h('p', { class: 'atb-fine', text: 'Playing and sharing will always work without an account.' }),
+          h('p', { class: 'atb-fine', text: 'We only ever show your name and score. Playing and sharing always work without an account.' }),
           msg,
         ),
       ),
     );
+  }
+
+  /**
+   * "Put me on the board": a guest (Supabase anonymous sign-in) named `rawName`, then the run is submitted.
+   * Reuses the current guest session when there is one. Resolves false (with a message in msgEl) on a problem.
+   */
+  async function joinAsGuest(run, rawName, msgEl) {
+    const name = normalizeName(rawName);
+    const problem = nameProblem(name);
+    if (problem) {
+      msgEl.textContent = problem;
+      return false;
+    }
+    msgEl.textContent = 'Saving…';
+    track('leaderboard_join_click', { method: 'guest' });
+    if (!session) {
+      try {
+        const { data, error } = await sb.auth.signInAnonymously();
+        if (error || !data || !data.session) throw error || new Error('no session');
+        session = data.session;
+      } catch (_) {
+        track('leaderboard_error', { reason: 'guest_start' });
+        msgEl.textContent = 'Couldn’t join as a guest right now. Please try again, or continue with Google.';
+        return false;
+      }
+    }
+    let error = null;
+    try {
+      ({ error } = await sb.from('profiles').update({ display_name: name }).eq('user_id', session.user.id));
+    } catch (err) {
+      error = err;
+    }
+    if (error) {
+      const text = String(error.message || '');
+      msgEl.textContent = text.includes('name_not_allowed')
+        ? 'Please pick a different name.'
+        : error.code === '23514'
+          ? 'That name has characters we can’t show. Try plain letters and numbers.'
+          : 'Couldn’t save your name. Please try again.';
+      track('leaderboard_error', { reason: 'guest_name' });
+      return false;
+    }
+    saveShareName(name);
+    await submit({ run, launchEmails: false });
+    return true;
   }
 
   /** Saves the run (if any) and leaves for Google. Resolves false if the redirect couldn't start. */
@@ -626,6 +730,17 @@ function createBoard(el, variant) {
       else storeRemove(ss, SCOPE_KEY);
     }
     try {
+      if (isGuest()) {
+        // Keep the guest's user id (and so their scores): add Google to it. Needs "Allow manual linking".
+        const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: returnUrl() } });
+        if (!error) return true;
+        // Linking is off: plain Google sign-in instead (the guest entry stays on the board under its name).
+        try {
+          await sb.auth.signOut({ scope: 'local' });
+        } catch (_) {
+          /* cleared locally either way */
+        }
+      }
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: returnUrl() },
@@ -687,15 +802,15 @@ function createBoard(el, variant) {
       retryPending = null;
       track('leaderboard_joined', { rank: body.rankToday || 0 });
       const bits = [`Score ${body.score}`];
-      if (body.rankAll) bits.push(`#${fmt(body.rankAll)} all time`);
+      if (body.rankToday) bits.push(`#${fmt(body.rankToday)} today`);
       showNotice(statusCard({
         kind: 'ok',
         eyebrow: 'You’re on the board',
-        title: body.rankToday ? `You’re #${fmt(body.rankToday)} today` : 'Score saved',
+        title: body.rankAll ? `You’re #${fmt(body.rankAll)} all time` : 'Score saved',
         text: bits.join(' · '),
       }));
       setScope('global', false);
-      setPeriod('today', false);
+      setPeriod('all', false);
       setDevice('all', false);
       flashNext = true;
       await Promise.all([loadBoard(), refreshAccount()]);
@@ -703,7 +818,7 @@ function createBoard(el, variant) {
         showNotice(statusCard({
           kind: 'ok',
           eyebrow: 'Score saved',
-          title: body.rankToday ? `You’re #${fmt(body.rankToday)} today` : 'Score saved',
+          title: body.rankAll ? `You’re #${fmt(body.rankAll)} all time` : 'Score saved',
           text: `${bits.join(' · ')}. You’re hidden from the global board, so only you and your friends can see this.`,
         }));
       }
@@ -728,7 +843,7 @@ function createBoard(el, variant) {
       }));
     } else if (status === 401) {
       track('leaderboard_error', { reason: 'auth' });
-      showJoin(pending.run, scoreRun(pending.run), 'Your sign-in expired. Please continue with Google again.');
+      showJoin(pending.run, scoreRun(pending.run), 'Your sign-in expired. Please join again.');
     } else {
       track('leaderboard_error', { reason: `server_${status}` });
       retryPending = pending;
@@ -753,7 +868,7 @@ function createBoard(el, variant) {
   // ── Scope, tabs and filter ──
   function updateSub() {
     if (variant !== 'full') {
-      sub.textContent = scope === 'friends' ? `You and your friends, top ${top} this week.` : `Top ${top} this week.`;
+      sub.textContent = scope === 'friends' ? `You and your friends, top ${top}.` : `Top ${top}, each person’s best score.`;
       return;
     }
     sub.textContent = scope === 'friends'
@@ -793,15 +908,15 @@ function createBoard(el, variant) {
    */
   function updateChrome() {
     signinRow.hidden = Boolean(session) || scope === 'friends' || !sb;
-    const invites = session && (!profile || inviteBusy || inviteHold) ? [] : liveList();
+    const invites = isMember() && (!profile || inviteBusy || inviteHold) ? [] : liveList();
     const target = inviteTarget(invites);
-    if (invites.length && !session) {
+    if (invites.length && !isMember()) {
       inviteRow.replaceChildren(
         h('button', { type: 'button', class: 'atb-link', text: 'Sign in', onclick: () => startGoogle(null, 'friends') }),
         ` to add ${target}.`,
       );
       inviteRow.hidden = false;
-    } else if (invites.length && session) {
+    } else if (invites.length && isMember()) {
       const codes = invites.map((invite) => invite.code);
       inviteRow.replaceChildren(
         `Add ${target}? `,
@@ -915,7 +1030,7 @@ function createBoard(el, variant) {
     const p = period;
     const d = device;
     if (scope === 'friends') {
-      if (!session) {
+      if (!isMember()) {
         showFriendsBox(signedOutFriendsCard());
         return;
       }
@@ -1088,7 +1203,9 @@ function createBoard(el, variant) {
     const msg = h('p', { class: 'atb-form-msg', role: 'status' });
     return h('div', { class: 'atb-friends-card' },
       h('h3', { class: 'atb-friends-title', text: 'See how you rank against friends' }),
-      h('p', { class: 'atb-status-text', text: 'Sign in with Google, then send your challenge link. Anyone who opens it and joins shows up here.' }),
+      h('p', { class: 'atb-status-text', text: isGuest()
+        ? 'Friends need a Google sign-in. Continue with Google and your guest scores come with you.'
+        : 'Sign in with Google, then send your challenge link. Anyone who opens it and joins shows up here.' }),
       googleButton(msg, () => {
         track('friends_signin_click');
         return startGoogle(null, 'friends');
@@ -1120,7 +1237,7 @@ function createBoard(el, variant) {
    * error keeps it for the next sign-in. After at least one friend: one notice, then the Friends board (reloaded).
    */
   async function acceptInvites() {
-    if (inviteBusy || inviteHold || !sb || !session) return;
+    if (inviteBusy || inviteHold || !sb || !isMember()) return;
     const userId = session.user.id;
     const own = ownCode();
     if (own && readInvites().some((invite) => invite.code === own)) updateInvites((list) => removeInvite(list, own));
@@ -1348,11 +1465,16 @@ function createBoard(el, variant) {
     const data = await loadProfile(userId);
     if (!session || session.user.id !== userId) return;
     profile = data;
-    if (profile) {
-      writeOwnCode(profile.friend_code);
-      fillShareName(profile.display_name);
-    }
-    whoName.textContent = profile ? profile.display_name : 'your Google account';
+    const guest = isGuest();
+    if (profile && !guest) writeOwnCode(profile.friend_code);
+    else clearOwnCode(); // a guest's links carry no friend code: friends need Google
+    if (profile) fillShareName(profile.display_name);
+    whoLead.textContent = guest ? 'On the board as ' : 'Signed in as ';
+    whoName.textContent = profile ? profile.display_name : guest ? 'a guest' : 'your Google account';
+    signOutBtn.hidden = guest;
+    mailLabel.hidden = guest;
+    inviteBox.hidden = guest;
+    upgradeBox.hidden = !guest;
     showInput.checked = profile ? profile.show_on_board : true;
     mailInput.checked = profile ? profile.launch_emails : false;
     for (const input of [showInput, mailInput]) input.disabled = !profile;
@@ -1528,8 +1650,8 @@ function createBoard(el, variant) {
     cleanAuthParams();
 
     sb.auth.onAuthStateChange((_event, next) => {
-      const before = session ? session.user.id : null;
-      const after = next ? next.user.id : null;
+      const before = authKey(session);
+      const after = authKey(next);
       session = next || null;
       // Don't call Supabase inside this callback (supabase-js can deadlock); do it on the next tick.
       if (before !== after) setTimeout(() => {

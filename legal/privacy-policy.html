@@ -71,7 +71,7 @@
     <div class="article-hero-img policy-gradient policy-gradient--legal" role="img" aria-label="Data privacy and security"></div>
     <div class="article-hero-body">
       <div class="article-meta">
-        <span class="article-date">Last updated: 24 November 2026</span>
+        <span class="article-date">Last updated: 30 November 2026</span>
       </div>
       <h1 class="article-hero-title">Privacy Policy</h1>
     </div>
@@ -118,19 +118,26 @@
 
 <h3 id="attention-test">1.4 Attention Test and Leaderboard</h3>
 <p>Anyone can play the <a href="/attention-test">Clarus Attention Test</a> without an account. While you play, your answers and timings stay in your browser; nothing is sent to our leaderboard unless you choose to join it. Sharing a score card is done by your own device and the service you share it to.</p>
-<p>Your browser also keeps your last and your best finished run in its local storage (under keys starting <code>clarus.attentionTest.</code>), so you can share your score or join the leaderboard later. It also remembers the name you put on your share links. If you are signed in it also keeps your friend code there, and if you opened friends&rsquo; challenge links it remembers those friends&rsquo; codes (up to 10 friends, each for up to 30 days) until you sign in, so we can add them as your friends then. This stays on your device; clearing your browser&rsquo;s site data removes it.</p>
-<p>Signing in is needed only to join the leaderboard. You sign in with Google through Supabase Auth, the sign-in service of Supabase, which runs the leaderboard for us as our processor. Google passes your Google account name, email address, profile picture address (URL) and Google account ID to Supabase, and Supabase keeps records of your sign-ins, including the IP address and time of each one. You can read how Supabase handles data in the <a href="https://supabase.com/privacy" rel="noopener">Supabase Privacy Policy</a>.</p>
+<p>Your browser also keeps your last and your best finished run in its local storage (under keys starting <code>clarus.attentionTest.</code>), so you can share your score or join the leaderboard later. It also remembers the name you put on your share links. If you are signed in with Google it also keeps your friend code there, and if you opened friends&rsquo; challenge links it remembers those friends&rsquo; codes (up to 10 friends, each for up to 30 days) until you sign in with Google, so we can add them as your friends then. When you join the leaderboard, as a guest or with Google, your browser also keeps your sign-in session in its local storage, so the board knows it&rsquo;s you next time. This stays on your device; clearing your browser&rsquo;s site data removes it.</p>
+<p>Signing in is needed only to join the leaderboard. Sign-in runs through Supabase Auth, the sign-in service of Supabase, which runs the leaderboard for us as our processor. You can join in one of two ways:</p>
+<ul>
+  <li><strong>As a guest:</strong> you type a display name, and Supabase Auth creates an anonymous account for you. It has a random user ID and no email address or name from Google. Guests appear on the global board, but can&rsquo;t add friends, use the Friends board or ask for the launch email; those need Google sign-in.</li>
+  <li><strong>With Google:</strong> Google passes your Google account name, email address, profile picture address (URL) and Google account ID to Supabase.</li>
+</ul>
+<p>Either way, Supabase keeps records of your sign-ins, including the IP address and time of each one. If you joined as a guest and later choose &ldquo;Continue with Google&rdquo; in the same browser, your guest display name and scores move to your Google account. You can read how Supabase handles data in the <a href="https://supabase.com/privacy" rel="noopener">Supabase Privacy Policy</a>.</p>
 <p>If you join the leaderboard, we store:</p>
 <ul>
-  <li>Your Google account name and email address, and the display name shown on the board (by default your first name and last initial; you can change it, or hide yourself from the global board, at any time)</li>
+  <li>The display name shown on the board. Guests type their own; with Google it starts as your first name and last initial. You can change it, or hide yourself from the global board, at any time</li>
+  <li>If you sign in with Google, your Google account name and email address</li>
   <li>Each submitted run: your raw answers and timings (the reaction times and false starts, the memory rows and whether you got each one right, and each rule question with your answer and how long you took), the scores worked out from them, the time of the run, whether it was played on a phone or a computer, and its level. The game plays at Normal level; runs saved earlier may show Easy or Hard</li>
-  <li>Your friend code: a short code we give every player, which is added to the links you share while signed in so that people who open them can add you as a friend</li>
-  <li>Your friends: who you are friends with on the board, and when you became friends</li>
-  <li>Whether you want an email when Clarus Health launches. The &ldquo;Email me when Clarus launches&rdquo; box starts unticked, so we only email you if you tick it; you can change this any time from your leaderboard profile</li>
+  <li>Your friend code: a short code we give every player, guests included, which is added to the links you share while signed in with Google so that people who open them can add you as a friend</li>
+  <li>Your friends (Google sign-in only): who you are friends with on the board, and when you became friends</li>
+  <li>Whether you want an email when Clarus Health launches (Google sign-in only). The &ldquo;Email me when Clarus launches&rdquo; box starts unticked, so we only email you if you tick it; you can change this any time from your leaderboard profile</li>
 </ul>
 <p>A friendship starts from a friend&rsquo;s challenge link. We remember the friend links you opened on your device, and when you sign in with Google we add those friends for you, unless you untick the &ldquo;Add &hellip; as a friend&rdquo; box next to the sign-in button or dismiss the invite. A friendship works both ways, so you are each on the other&rsquo;s friends board. Friends always see each other&rsquo;s display name, best score, device type and the time and level of that score on the friends board, even if &ldquo;Show me on the global board&rdquo; is turned off; that switch hides you from the global board only. Friendships can&rsquo;t be removed on the website; to remove them, ask us to delete your leaderboard data as described below.</p>
 <p>If you have allowed analytics cookies (see <a href="#cookies">Section 7</a>), the test also sends game events to Google Analytics, for example when you start the test (with your device type), finish a part, finish the test (with your score), open a challenge link (with the score on the link), share a score, or join the leaderboard (with your rank). The game does not add your name, email address or friend code to these events. If you don&rsquo;t allow analytics, none of these events are sent.</p>
 <p>We use this to rank scores, to check that scores are genuine, and to improve how the test is scored, using results without names. The test is for fun and is not a medical assessment. The leaderboard runs on Supabase, which stores this data for us, and we keep it until you ask us to delete it. You can hide your entry from the global board at any time on the test page. To delete your leaderboard data, email <a href="mailto:contact@adarna.us">contact@adarna.us</a> from the Google account you signed in with; we delete your profile, your runs, your friendships and your sign-in record.</p>
+<p>A guest entry belongs to the browser you played in. If you clear your browser&rsquo;s site data or change device, you can no longer open or change it, but it stays on the board. To delete a guest entry, email <a href="mailto:contact@adarna.us">contact@adarna.us</a> with its display name and roughly when you played. A guest entry has no email address, so we can&rsquo;t check by email that it&rsquo;s yours; we may ask for more details to find it.</p>
 
 <div class="article-divider"></div>
 
@@ -193,7 +200,7 @@
   <li><strong>Health data:</strong> Retained for as long as your account is active. You may request deletion at any time.</li>
   <li><strong>Transaction records:</strong> Retained for the period required under applicable tax and financial regulations (typically as required under applicable United States federal and state law)</li>
   <li><strong>Usage data:</strong> Retained in anonymised or aggregated form for analytics and product improvement</li>
-  <li><strong>Attention Test leaderboard data:</strong> Retained until you ask us to delete it, or until the leaderboard is closed</li>
+  <li><strong>Attention Test leaderboard data:</strong> Retained until you ask us to delete it, or until the leaderboard is closed. This includes guest entries, which stay on the board even if you lose access to them by clearing your browser data or changing device</li>
 </ul>
 
 <div class="article-divider"></div>

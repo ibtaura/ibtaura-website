@@ -137,6 +137,14 @@
 
 .atb-fine { margin: 0; font-size: 12.5px; color: var(--atb-muted); }
 
+/* Guest entry: a name and "Put me on the board", then the Google option for friends. */
+.atb-guest { width: 100%; }
+.atb-guest .atb-form-msg:empty { display: none; }
+.atb-or { margin: 4px 0 0; font-size: 13px; color: var(--atb-muted); }
+.atb-upgrade { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 16px; }
+.atb-upgrade .atb-hint { margin: 0; }
+.atb-upgrade .atb-form-msg:empty { display: none; }
+
 /* ─── Buttons, links, inputs ─── */
 .atb-btn {
   display: inline-flex;
