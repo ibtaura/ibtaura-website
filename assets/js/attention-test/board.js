@@ -255,6 +255,11 @@ function saveShareName(name) {
   if (ls && name) storeSet(ls, SHARE_NAME_KEY, clampName(name));
 }
 
+function forgetShareName() {
+  const ls = local();
+  if (ls) storeRemove(ls, SHARE_NAME_KEY);
+}
+
 function clearOwnCode() {
   const ls = local();
   if (ls) storeRemove(ls, FRIEND_CODE_KEY);
@@ -1578,12 +1583,15 @@ function createBoard(el, variant) {
     if (isGuest() && !window.confirm(
       'Forget your guest entry on this browser? Your score stays on the board, but you won’t be able to edit or hide it from here again.',
     )) return;
+    const wasGuest = isGuest();
     try {
       await sb.auth.signOut();
     } catch (_) {
       /* the local session is cleared either way */
     }
     session = null;
+    clearPending(); // a score saved for a Google round trip belongs to whoever was signed in
+    if (wasGuest) forgetShareName(); // the guest's name shouldn't sign the next person's links
     clearOwnCode();
     hideNotice();
     showFriendNotice('');
