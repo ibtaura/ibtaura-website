@@ -1471,7 +1471,8 @@ function createBoard(el, variant) {
     if (profile) fillShareName(profile.display_name);
     whoLead.textContent = guest ? 'On the board as ' : 'Signed in as ';
     whoName.textContent = profile ? profile.display_name : guest ? 'a guest' : 'your Google account';
-    signOutBtn.hidden = guest;
+    // Guests keep a way out too, so the next person on a shared device can't edit (or claim) their entry.
+    signOutBtn.textContent = guest ? 'Forget me on this browser' : 'Sign out';
     mailLabel.hidden = guest;
     inviteBox.hidden = guest;
     upgradeBox.hidden = !guest;
@@ -1574,6 +1575,9 @@ function createBoard(el, variant) {
   }
 
   async function signOut() {
+    if (isGuest() && !window.confirm(
+      'Forget your guest entry on this browser? Your score stays on the board, but you won’t be able to edit or hide it from here again.',
+    )) return;
     try {
       await sb.auth.signOut();
     } catch (_) {
