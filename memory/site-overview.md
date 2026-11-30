@@ -32,7 +32,7 @@
 ## Infrastructure files
 - `_headers`: CSS and JS cached for a year (immutable), images for 30 days, `X-Robots-Tag: noindex` on `/assets/docs/*` and `/assets/papers/*`, and basic security headers. No HSTS or CSP yet.
 - **Cache-busting:** every CSS and JS link carries `?v=N`. Bump N on every page when a file changes, or visitors keep the old file for a year.
-- `scripts/build-sitemap.py --write` regenerates `sitemap.xml` from git dates. Run it after committing page changes, then `scripts/build-search-index.py`, which reads the sitemap.
+- `scripts/build-sitemap.py --write` regenerates `sitemap.xml` from git dates. A page's date is its newest commit that wasn't site-wide (40+ pages); put `[sitewide]` in the subject line of a styling or nav commit that touches fewer pages, or `[content]` in a big commit that really changes each page. Run it after committing page changes, then `scripts/build-search-index.py`, which reads the sitemap.
 - `scripts/check_links.py` checks links, JSON-LD, redirects and the sitemap, and exits 1 on problems.
 
 ## Conventions

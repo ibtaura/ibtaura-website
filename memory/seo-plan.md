@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Internal `.html` links caused a 307 on every click and crawl (4,335 links) | Fixed in the restructure: all links are clean and root-absolute |
 | 2 | Redirect chains (`_redirects` targeted `.html`) | Fixed |
-| 3 | `http://` and `www.` served 200 instead of redirecting | Open: needs the Cloudflare dashboard |
+| 3 | `http://` and `www.` served 200 instead of redirecting | http fixed; www still broken on 2026-11-30 (every www URL goes to `/s`, a 404). Steps in [seo-handover.md](seo-handover.md) |
 | 4 | No 404 page | Built in Release 1 (`404.html`); the deploy config still needs `not_found_handling: "404-page"` |
 | 5 | Assets sent with `Cache-Control: max-age=0`; no `_headers` | Fixed in Release 1 (`_headers`) |
 | 6 | Heavy images (4-10 MB newsroom PNGs) | Partly done: 48 MB of unused files removed; used images not yet compressed |
