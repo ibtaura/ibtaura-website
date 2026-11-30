@@ -19,7 +19,7 @@
   - sameAs (below)
   - the San Francisco address
   - brand "Clarus Health"
-  - founders and foundingDate, once the owner provides them
+  - founders as Person entities with `@id` `https://adarna.us/about#<name>`, url `/about#team`, image and worksFor (2026-11-30); their `sameAs` (personal LinkedIn) and foundingDate still wait for the owner
   - a square PNG logo
 - **Product JSON-LD:** on `/clarus-health`, with manufacturer set to the organization @id.
 - **Titles:** "... | Adarna Inc."; product pages use "Clarus Health ... | Adarna Inc.".
