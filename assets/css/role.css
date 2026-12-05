@@ -1,0 +1,132 @@
+/* Job post pages (/careers/<role>): the site's tile language on the light theme — animated grain squares with
+   text beside them, divider rows instead of grey cards, blue text links with ›, one width and one rhythm. */
+.role-page {
+  --r-ink: #1d1d1f; --r-muted: #6e6e73; --r-faint: #86868b; --r-line: #e3e3e8; --r-blue: #0071e3;
+  --r-space: 96px; --r-gutter: 40px; --r-max: 1020px; --r-sq: 240px;
+  color: var(--r-ink);
+  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+.role-page > * {
+  width: calc(100% - 2 * var(--r-gutter)); max-width: var(--r-max); margin-left: auto; margin-right: auto; box-sizing: border-box;
+}
+/* first block sits --r-space under the nav (nav ends 40 px below the content start on desktop, 48 px on phones) */
+.role-page > :first-child { margin-top: calc(var(--r-space) + 40px); }
+.role-section { margin-top: var(--r-space); }
+
+/* Section headings */
+.role-h2 {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -0.5px; margin: 0 0 24px;
+}
+.role-lead { margin: -8px 0 24px; max-width: 62ch; font-size: 17px; line-height: 1.55; color: var(--r-muted); }
+
+/* ── Hero tile: the square and, beside it, text exactly as tall as the square ── */
+.role-hero { display: flex; align-items: stretch; gap: 40px; }
+.role-sq {
+  position: relative; flex: none; width: var(--r-sq); min-height: var(--r-sq); border-radius: 12px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(160deg, #1f5fe0 0%, #1a4bb8 45%, #11a37f 100%);
+}
+.role-glow { position: absolute; border-radius: 50%; filter: blur(30px); opacity: 0.9; mix-blend-mode: screen; will-change: transform; }
+.role-glow-1 { width: 80%; height: 80%; left: -20%; top: -20%; background: radial-gradient(circle, #4d86ff 0%, rgba(77, 134, 255, 0) 70%); animation: role-drift-1 14s ease-in-out infinite alternate; }
+.role-glow-2 { width: 75%; height: 75%; right: -20%; bottom: -20%; background: radial-gradient(circle, #23e0a8 0%, rgba(35, 224, 168, 0) 70%); animation: role-drift-2 17s ease-in-out infinite alternate; }
+.role-glow-3 { width: 55%; height: 55%; right: 0; top: -10%; opacity: 0.7; background: radial-gradient(circle, #5fd0f5 0%, rgba(95, 208, 245, 0) 70%); animation: role-drift-3 12s ease-in-out infinite alternate; }
+.role-glow-4 { width: 60%; height: 60%; left: 0; bottom: -20%; opacity: 0.5; background: radial-gradient(circle, #9af0d2 0%, rgba(154, 240, 210, 0) 70%); animation: role-drift-4 19s ease-in-out infinite alternate; }
+.role-grain {
+  position: absolute; inset: -50%; width: 200%; height: 200%; z-index: 1; opacity: 0.35; mix-blend-mode: overlay;
+  background: url("/assets/images/attention-test/grain.svg") 0 0 / 160px 160px;
+  animation: role-grain 0.9s steps(6) infinite;
+}
+@keyframes role-drift-1 { to { transform: translate(28%, 22%) scale(1.2); } }
+@keyframes role-drift-2 { to { transform: translate(-26%, -18%) scale(0.9); } }
+@keyframes role-drift-3 { to { transform: translate(-40%, 34%) scale(1.15); } }
+@keyframes role-drift-4 { to { transform: translate(40%, -26%) scale(1.2); } }
+@keyframes role-grain {
+  0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); }
+}
+/* the three trial months each get their own colours */
+.role-sq-violet { background: linear-gradient(160deg, #7b5cff 0%, #b14fe0 50%, #ff6fb5 100%); }
+.role-sq-violet .role-glow-1 { background: radial-gradient(circle, #9d84ff 0%, rgba(157, 132, 255, 0) 70%); }
+.role-sq-violet .role-glow-2 { background: radial-gradient(circle, #ff8ccf 0%, rgba(255, 140, 207, 0) 70%); }
+.role-sq-violet .role-glow-3 { background: radial-gradient(circle, #e0b8ff 0%, rgba(224, 184, 255, 0) 70%); }
+.role-sq-violet .role-glow-4 { background: radial-gradient(circle, #6a4dff 0%, rgba(106, 77, 255, 0) 70%); }
+.role-sq-coral { background: linear-gradient(160deg, #ff9a62 0%, #ff6a1a 50%, #ff8f8f 100%); }
+.role-sq-coral .role-glow-1 { background: radial-gradient(circle, #ff5a00 0%, rgba(255, 90, 0, 0) 70%); mix-blend-mode: normal; }
+.role-sq-coral .role-glow-2 { background: radial-gradient(circle, #ffb3a1 0%, rgba(255, 179, 161, 0) 70%); }
+.role-sq-coral .role-glow-3 { background: radial-gradient(circle, #ffd0a8 0%, rgba(255, 208, 168, 0) 70%); }
+.role-sq-coral .role-glow-4 { background: radial-gradient(circle, #ff8a5c 0%, rgba(255, 138, 92, 0) 70%); }
+
+.role-hero-text { display: flex; flex-direction: column; justify-content: space-between; min-height: var(--r-sq); min-width: 0; gap: 16px; }
+.role-kicker { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--r-faint); }
+.role-h1 {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: clamp(30px, 2.4vw + 12px, 42px); font-weight: 600; line-height: 1.1; letter-spacing: -0.8px; margin: 0 0 12px;
+}
+.role-desc { margin: 0; max-width: 54ch; font-size: 17px; line-height: 1.5; color: var(--r-muted); }
+.role-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; margin: 0; }
+.role-meta { font-size: 15px; color: var(--r-faint); }
+
+/* Blue text links with › */
+.role-link { color: var(--r-blue); font-size: 17px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.role-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.role-link:focus-visible { outline: 2px solid var(--r-blue); outline-offset: 4px; border-radius: 4px; }
+
+/* ── Divider rows ── */
+.role-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--r-line); }
+.role-rows > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 8px 32px; padding: 18px 0; border-bottom: 1px solid var(--r-line); }
+.role-rows .role-k { font-size: 15px; color: var(--r-faint); }
+.role-rows .role-v { font-size: 17px; line-height: 1.5; }
+.role-rows .role-v strong { font-weight: 600; }
+.role-rows--points > li { grid-template-columns: 260px minmax(0, 1fr); }
+.role-rows--points .role-k { font-size: 17px; font-weight: 600; color: var(--r-ink); }
+.role-rows--points .role-v { color: var(--r-muted); }
+.role-note { margin: 16px 0 0; font-size: 15px; line-height: 1.5; color: var(--r-muted); }
+
+/* Months: a small colour square marks each row */
+.role-months > li { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 0.8fr); align-items: start; }
+.role-months .role-sq { --r-sq: 64px; width: 64px; min-height: 64px; border-radius: 8px; }
+.role-months .role-glow { filter: blur(10px); }
+.role-month { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+.role-months .role-focus { margin: 0; font-size: 16px; line-height: 1.5; color: var(--r-muted); }
+.role-months .role-judge { margin: 0; font-size: 15px; line-height: 1.5; color: var(--r-muted); }
+.role-months .role-judge span { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--r-faint); }
+
+/* Apply steps */
+.role-steps { counter-reset: step; }
+.role-steps > li { grid-template-columns: 64px minmax(0, 1fr); }
+.role-steps > li::before {
+  counter-increment: step; content: counter(step); font-family: 'SF Pro Display', -apple-system, system-ui, sans-serif;
+  font-size: 28px; font-weight: 600; line-height: 1.1; color: var(--r-faint);
+}
+.role-cta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding: 20px 0; border-bottom: 1px solid var(--r-line); }
+.role-cta p { margin: 0; font-size: 16px; color: var(--r-muted); }
+
+/* Quiet closing text, like the site's footer paragraphs */
+.role-quiet { font-size: 12px; line-height: 18px; color: rgb(112, 112, 118); }
+.role-quiet h2, .role-quiet p { display: inline; font-size: inherit; font-weight: 400; margin: 0; }
+.role-quiet h2::after { content: ". "; }
+.role-quiet a { color: var(--r-blue); text-decoration: none; }
+
+@media (max-width: 768px) {
+  .role-page { --r-space: 72px; --r-gutter: 32px; }
+  .role-page > :first-child { margin-top: calc(var(--r-space) + 48px); }
+  .role-rows > li, .role-rows--points > li { grid-template-columns: 160px minmax(0, 1fr); }
+  .role-months > li { grid-template-columns: 56px minmax(0, 1fr); }
+  .role-months .role-sq { width: 56px; min-height: 56px; }
+  .role-months .role-judge { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .role-page { --r-space: 56px; --r-gutter: 24px; --r-sq: 112px; }
+  /* phones: the hero square sits on top and the text under it, so the square stays square */
+  .role-hero { flex-direction: column; gap: 20px; }
+  .role-sq { height: var(--r-sq); }
+  .role-hero-text { min-height: 0; }
+  .role-h2 { font-size: 26px; }
+  .role-rows > li, .role-rows--points > li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .role-months > li { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 16px; }
+  .role-months .role-sq { width: 48px; min-height: 48px; height: 48px; }
+  .role-steps > li { grid-template-columns: 40px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-glow, .role-grain { animation: none; }
+}
