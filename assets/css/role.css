@@ -1,5 +1,7 @@
 /* Job post pages (/careers/<role>): the site's tile language on the light theme — animated grain squares with
-   text beside them, divider rows instead of grey cards, blue text links with ›, one width and one rhythm. */
+   text beside them, divider rows instead of grey cards, blue text links with ›, one width and one rhythm.
+   Kept light to draw: no blur filters, a ready-made grain image (not the live SVG noise filter), only the hero
+   square moves, and it pauses while off screen (the page's script sets .is-offscreen). */
 .role-page {
   --r-ink: #1d1d1f; --r-muted: #6e6e73; --r-faint: #86868b; --r-line: #e3e3e8; --r-blue: #0071e3;
   --r-space: 96px; --r-gutter: 40px; --r-max: 1020px; --r-sq: 240px;
@@ -26,14 +28,14 @@
   position: relative; flex: none; width: var(--r-sq); min-height: var(--r-sq); border-radius: 12px; overflow: hidden; isolation: isolate;
   background: linear-gradient(160deg, #1f5fe0 0%, #1a4bb8 45%, #11a37f 100%);
 }
-.role-glow { position: absolute; border-radius: 50%; filter: blur(30px); opacity: 0.9; mix-blend-mode: screen; will-change: transform; }
+.role-glow { position: absolute; border-radius: 50%; opacity: 0.9; mix-blend-mode: screen; }
 .role-glow-1 { width: 80%; height: 80%; left: -20%; top: -20%; background: radial-gradient(circle, #4d86ff 0%, rgba(77, 134, 255, 0) 70%); animation: role-drift-1 14s ease-in-out infinite alternate; }
 .role-glow-2 { width: 75%; height: 75%; right: -20%; bottom: -20%; background: radial-gradient(circle, #23e0a8 0%, rgba(35, 224, 168, 0) 70%); animation: role-drift-2 17s ease-in-out infinite alternate; }
 .role-glow-3 { width: 55%; height: 55%; right: 0; top: -10%; opacity: 0.7; background: radial-gradient(circle, #5fd0f5 0%, rgba(95, 208, 245, 0) 70%); animation: role-drift-3 12s ease-in-out infinite alternate; }
 .role-glow-4 { width: 60%; height: 60%; left: 0; bottom: -20%; opacity: 0.5; background: radial-gradient(circle, #9af0d2 0%, rgba(154, 240, 210, 0) 70%); animation: role-drift-4 19s ease-in-out infinite alternate; }
 .role-grain {
   position: absolute; inset: -50%; width: 200%; height: 200%; z-index: 1; opacity: 0.35; mix-blend-mode: overlay;
-  background: url("/assets/images/attention-test/grain.svg") 0 0 / 160px 160px;
+  background: url("/assets/images/attention-test/grain.png") 0 0 / 160px 160px;
   animation: role-grain 0.9s steps(6) infinite;
 }
 @keyframes role-drift-1 { to { transform: translate(28%, 22%) scale(1.2); } }
@@ -85,7 +87,7 @@
 /* Months: a small colour square marks each row */
 .role-months > li { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 0.8fr); align-items: start; }
 .role-months .role-sq { --r-sq: 64px; width: 64px; min-height: 64px; border-radius: 8px; }
-.role-months .role-glow { filter: blur(10px); }
+.role-months .role-glow, .role-months .role-grain { animation: none; }   /* the small month squares stay still */
 .role-month { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
 .role-months .role-focus { margin: 0; font-size: 16px; line-height: 1.5; color: var(--r-muted); }
 .role-months .role-judge { margin: 0; font-size: 15px; line-height: 1.5; color: var(--r-muted); }
@@ -127,6 +129,7 @@
   .role-months .role-sq { width: 48px; min-height: 48px; height: 48px; }
   .role-steps > li { grid-template-columns: 40px minmax(0, 1fr); }
 }
+.role-hero.is-offscreen .role-glow, .role-hero.is-offscreen .role-grain { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .role-glow, .role-grain { animation: none; }
 }

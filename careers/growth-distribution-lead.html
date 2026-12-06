@@ -75,7 +75,7 @@
   <link rel="icon" href="/assets/images/brand/adarna-favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/assets/css/style.css?v=35" />
 
-  <link rel="stylesheet" href="/assets/css/role.css?v=1" />
+  <link rel="stylesheet" href="/assets/css/role.css?v=2" />
   <link rel="stylesheet" href="/assets/css/festive.css?v=12" />
 </head>
 <body>
@@ -336,6 +336,14 @@
   </nav>
 
 
+  <script>
+    // Pause the hero square's animation while it is off screen
+    (function () {
+      var hero = document.querySelector('.role-hero');
+      if (!hero || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(function (e) { hero.classList.toggle('is-offscreen', !e[0].isIntersecting); }).observe(hero);
+    })();
+  </script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="/assets/js/main.js?v=2"></script>
   <script>
