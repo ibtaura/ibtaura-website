@@ -2,6 +2,7 @@
 
 ## Hosting
 - **Cloudflare Workers static assets** serve the repo folder (`assets.directory: "."`).
+- **Worker for `/api/*` only (since 2026-12-23):** `wrangler.jsonc` has `main: worker/index.js` and `assets.run_worker_first: ["/api/*"]`, so only `/api/*` runs the Worker and every page and file is served as before. `POST /api/waitlist` saves the `/clarus` waitlist form to the D1 database `clarus-waitlist` (binding `DB`; the Worker creates the `waitlist` table on first use). `worker/` and `.wrangler/` are in `.assetsignore`. Test locally with `npx wrangler@4 dev --local`; read rows with `npx wrangler d1 execute clarus-waitlist --remote --command "select * from waitlist"` (needs Cloudflare access).
 - **Clean URLs:** `/x` serves `x.html`; `/x.html` gets a 307 to `/x`; `/dir/x` serves `dir/x.html`. A root `articles.html` and an `articles/` folder coexist: `/articles` is the hub and `/articles/<slug>` is a page.
 - **Not served:** `.assetsignore` keeps `scripts/`, `memory/`, `CLAUDE.md`, `.claude/` and the config files off the site.
 - **Redirects:** `_redirects` uses Cloudflare syntax (`/old /new 301`), with up to 2000 static rules.

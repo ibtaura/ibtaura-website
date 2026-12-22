@@ -1,0 +1,170 @@
+/* /clarus: the Clarus Health waitlist page (ad landing page, noindex). Design approved 23 Dec 2026.
+   The page also loads the site's own style.css and clarus.css (header, feature row, footer, the pop-up's base classes
+   .modal-overlay, .modal, .modal-close, .modal-title, .modal-success). This file adds:
+   1. card 1: the home page's first card in the page's flow, the App Store phone (top half) and the line;
+   2. the last card: the blue card with the price line and the "Join" and "Learn more" buttons;
+   3. the pop-up's pill email field, blue button, error line and small print. */
+
+/* ─── 1. Card 1: the home page's first card, in the page's flow instead of fixed ─── */
+.home-card.wl-hero {
+  position: relative;
+  width: calc(100% - 24px);
+  max-width: 1100px;
+  height: calc(100vh - 160px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #F4F5F5;
+  margin: 67px auto 0;               /* the home page's card starts 110px down: the 43px announcement bar + 67px */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row-reverse;       /* the phone on the left, the words on its right */
+  justify-content: flex-end;         /* (row-reverse) both packed to the left: the words sit right next to the phone */
+  align-items: center;
+  gap: 48px;
+  padding: 0 56px 0 40px;
+}
+/* The phone: about its top half shows, at about 540px wide on a 1440x900 screen.
+   The box has the top half's shape (985 x 1000) and sits on the card's bottom edge; the image is twice the box's
+   height, so its bottom half runs past the card's edge and is hidden. */
+.wl-hero-shot {
+  flex: none;
+  align-self: flex-end;
+  width: min(calc((100vh - 160px) * 0.74), 54%);
+  aspect-ratio: 985 / 1000;
+  min-height: 0;                     /* keep the box at the top half's height (aspect-ratio would grow it to fit the image) */
+  margin-bottom: calc((100vh - 160px) * 0.09);   /* lifted slightly: about 67px on a 1440x900 screen */
+}
+.wl-hero-shot img { display: block; width: 100%; height: auto; }
+/* The words: the line in the app icon's own blues (sampled from the icon, top to bottom) */
+.wl-hero-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.wl-hero-line, .wl-cta-line {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: clamp(32px, 2.6vw + 14px, 56px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+  margin: 0;
+  max-width: 11em;
+  text-wrap: balance;
+  color: #1C8DF2;                     /* the icon's middle blue, if gradient text isn't supported */
+  background: linear-gradient(180deg, #22B8FC 0%, #1C8DF2 55%, #1762E2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─── 3. Last card: card 1's size, in the site's button blue (#0071e3, .desktop-notify-btn in clarus.css).
+   White phone and desktop icons on the left; the offer in card 1's type, in white, and a white "Join" button on the right ─── */
+.desktop-beta-card.wl-cta {
+  width: calc(100% - 24px); max-width: 1100px; height: calc(100vh - 160px); border-radius: 22px; box-sizing: border-box;
+  background: #0071e3;
+  flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0; padding: 48px 64px;
+}
+/* The price line and the buttons, centred, with card 1 line spacing */
+.wl-cta-text { flex: none; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.wl-cta-line { color: #fff; background: none; -webkit-text-fill-color: #fff; max-width: 19em; }
+/* The buttons: the site's pill. "Join" in white with blue words; "Learn more" in the card's blue, outlined and worded in white.
+   Both carry a 2px border so they are exactly the same height. */
+.wl-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
+.wl-join-btn, .wl-more-btn {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  padding: 14px 44px; border-radius: 980px; border: 2px solid #fff; cursor: pointer; text-decoration: none;
+  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 21px; font-weight: 600; line-height: 1.2;
+  transition: background 0.3s ease;
+}
+.wl-join-btn { background: #fff; color: #0071e3; }
+.wl-join-btn:hover { background: #EAF3FF; border-color: #EAF3FF; }
+.wl-more-btn { background: #0071e3; color: #fff; }
+.wl-more-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.wl-join-btn:focus-visible, .wl-more-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ─── 3. The pop-up: the site's own modal (style.css), with the pill field and blue button ─── */
+html.wl-locked, html.wl-locked body { overflow: hidden; }
+.modal-overlay { box-sizing: border-box; overflow-y: auto; }
+.modal { box-sizing: border-box; }
+.modal-close { font-family: inherit; }
+.modal-title { margin-top: 0; }
+.wl-form-view .modal-title { margin-bottom: 6px; }
+/* The money-back guarantee line under the pop-up title */
+.wl-modal-sub { margin: 0 0 24px; font-size: 15px; line-height: 1.45; color: #6e6e73; }
+.wl-form .form-group { margin-bottom: 0; }
+.wl-form .form-group label { padding-left: 20px; }
+/* The email field: the home page's outlined pill, as in version 3 */
+.modal .wl-input {
+  width: 100%; height: 44px; padding: 0 20px; box-sizing: border-box;
+  border-radius: 980px; border: 1px solid #006ddb; background: #fff; color: #1d1d1f; outline: none;
+  font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 16px;
+  -webkit-appearance: none; appearance: none;
+}
+.modal .wl-input::placeholder { color: #8e8e93; }
+.modal .wl-input:focus { border-color: #006ddb; background: #fff; box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18); }
+.wl-error { display: none; margin: 8px 0 0 20px; font-size: 13px; line-height: 1.4; color: #d70015; }
+.wl-form.is-error .wl-input { border-color: #d70015; box-shadow: 0 0 0 3px rgba(215, 0, 21, 0.12); }
+.wl-form.is-error .wl-error { display: block; }
+/* The button: the "Launching Soon" card's blue pill, full width */
+.wl-form .desktop-notify-btn { width: 100%; height: 44px; margin-top: 12px; }
+.desktop-notify-btn:focus-visible, .modal-close:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.wl-small { margin: 16px 0 0; font-size: 12px; line-height: 1.5; color: #6e6e73; }
+.wl-small a { color: #0071e3; text-decoration: none; }
+.wl-small a:hover { text-decoration: underline; }
+.modal-success .modal-title { margin-bottom: 6px; outline: none; }
+.modal-success .modal-subtitle b { color: #1d1d1f; font-weight: 600; word-break: break-all; }
+
+/* ─── Tablets and phones: the home page's first card as it shows there (index.html: .home-card, then
+   .card-stack .home-card, which puts the card in the flow; style.css sets the width for every card) ─── */
+@media (max-width: 768px) {
+  .home-card.wl-hero {
+    width: calc(100% - 16px);
+    border-radius: 18px;
+    height: max(calc((100vw - 112px) * 0.55 + 88px), calc((100vh - 108px) / 2));
+    height: max(calc((100vw - 112px) * 0.55 + 88px), calc((100svh - 108px) / 2));
+    margin-top: 68px;
+    gap: 32px;
+    padding: 0 32px 0 24px;
+  }
+  /* The card is shorter here: the phone's top half takes about three quarters of its height */
+  .wl-hero-shot { width: min(calc(max(calc((100vw - 112px) * 0.55 + 88px), calc((100vh - 108px) / 2)) * 0.74), 50%); }
+  /* Last card: card 1's width and height here; it may grow if its words need the room */
+  .desktop-beta-card.wl-cta {
+    width: calc(100% - 16px); border-radius: 18px; height: auto;
+    min-height: max(calc((100vw - 112px) * 0.55 + 88px), calc((100vh - 108px) / 2));
+    min-height: max(calc((100vw - 112px) * 0.55 + 88px), calc((100svh - 108px) / 2));
+    gap: 0; padding: 32px;
+  }
+}
+/* Narrow screens: the line on top, the phone's top half rising from the card's bottom edge below it */
+@media (max-width: 700px) {
+  .home-card.wl-hero { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 16px; padding: 24px 20px 0; }
+  .wl-hero-text { flex: none; align-items: center; text-align: center; }
+  .wl-hero-line, .wl-cta-line { max-width: 13em; font-size: 32px; }
+  .wl-hero-shot { flex: 1 1 0; min-height: 0; align-self: stretch; width: auto; aspect-ratio: auto; position: relative; margin-bottom: 0; }
+  /* The phone's middle sits on the card's bottom edge, so only its top half shows; capped so it stays modest */
+  .wl-hero-shot img { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 50%); height: min(200%, 460px); width: auto; max-width: none; }
+  /* Last card: the words and button, centred */
+  .desktop-beta-card.wl-cta { padding: 40px 20px 44px; }
+  .wl-cta-text { gap: 28px; }
+  .wl-cta-actions { gap: 12px; }
+  .wl-join-btn, .wl-more-btn { font-size: 18px; padding: 12px 28px; }
+}
+@media (max-width: 480px) {
+  .home-card.wl-hero {
+    width: calc(100% - 12px);
+    border-radius: 16px;
+    height: max(calc((100vw - 88px) * 0.55 + 80px), calc((100vh - 96px) / 2));
+    height: max(calc((100vw - 88px) * 0.55 + 80px), calc((100svh - 96px) / 2));
+    margin-top: 64px;
+    padding: 20px 16px 0;
+  }
+  /* The line keeps to two lines on phones */
+  .wl-hero-line, .wl-cta-line { font-size: 28px; letter-spacing: -0.5px; }
+  .desktop-beta-card.wl-cta {
+    width: calc(100% - 12px); border-radius: 16px; padding: 36px 16px 40px;
+    min-height: max(calc((100vw - 88px) * 0.55 + 80px), calc((100vh - 96px) / 2));
+    min-height: max(calc((100vw - 88px) * 0.55 + 80px), calc((100svh - 96px) / 2));
+  }
+}
+
+/* ─── The form's spam trap (people never see it) and its "couldn't send" line ─── */
+.wl-hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.wl-send-error { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: #d70015; text-align: center; }
+.wl-form .desktop-notify-btn[disabled] { opacity: 0.6; cursor: default; }

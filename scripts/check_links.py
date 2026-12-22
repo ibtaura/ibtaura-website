@@ -32,6 +32,8 @@ from urllib.parse import unquote
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOSTS = r'(?:www\.)?adarna\.us'
 SKIP_SCHEMES = ('#', 'mailto:', 'tel:', 'sms:', 'data:', 'javascript:', 'blob:', 'about:')
+# Paths the Worker answers (wrangler.jsonc: assets.run_worker_first), not files on disk
+WORKER_ROUTES = ('/api/',)
 
 
 class Site:
@@ -161,6 +163,8 @@ class Checker:
                     self.s.bad(where, ref, 'relative URL')
                     path = '/' + path
         path = unquote(path)
+        if path.startswith(WORKER_ROUTES):
+            return
         kind = self.s.live(path)
         if kind == 'page_html':
             self.s.bad(where, ref, '.html internal link (307)')
