@@ -5,10 +5,24 @@
   "observability": {
     "enabled": true
   },
+  // A small Worker for /api/* only (the /clarus waitlist form). "run_worker_first" sends just /api/* to it;
+  // every other request is served from the static files exactly as before.
+  "main": "worker/index.js",
   "assets": {
     "directory": ".",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
+  // The waitlist database (D1 "clarus-waitlist" in the same Cloudflare account as this Worker).
+  // The Worker creates the "waitlist" table itself on first use.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clarus-waitlist",
+      "database_id": "2e6d7738-fd3e-48f6-8ec5-291275087b06"
+    }
+  ],
   "compatibility_flags": [
     "nodejs_compat"
   ]

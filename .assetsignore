@@ -17,3 +17,5 @@ scripts/
 memory/
 CLAUDE.md
 supabase/
+worker/
+.wrangler/
