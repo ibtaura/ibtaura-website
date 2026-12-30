@@ -63,20 +63,24 @@
     return value;
   }
 
-  /* ---------------- clearing analytics cookies on withdrawal -------- */
-  function clearAnalyticsCookies() {
-    var hosts = [location.hostname, '.' + location.hostname];
+  /* ---------------- clearing cookies on withdrawal ------------------ */
+  /* Tries the host and every parent domain, since Google, Meta and Reddit set their
+     cookies on the widest domain they can (".adarna.us", or a three-part domain on
+     preview hosts). A browser ignores a delete aimed at a public suffix. */
+  function deleteCookies(pattern) {
     var parts = location.hostname.split('.');
-    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    var hosts = [location.hostname];
+    for (var i = 0; i < parts.length - 1; i++) hosts.push('.' + parts.slice(i).join('.'));
     document.cookie.split(';').forEach(function (c) {
       var name = c.split('=')[0].trim();
-      if (!/^(_ga|_gid|_gat|_gac)/.test(name)) return;
+      if (!pattern.test(name)) return;
       hosts.forEach(function (h) {
         document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=' + h;
       });
       document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
     });
   }
+  function clearAnalyticsCookies() { deleteCookies(/^(_ga|_gid|_gat|_gac)/); }
 
   /* ---------------- GA4 loader (only after opt-in) ------------------ */
   var gaLoaded = false;
@@ -140,19 +144,7 @@
       window.rdt('track', 'PageVisit');
     }
   }
-  function clearMarketingCookies() {
-    var hosts = [location.hostname, '.' + location.hostname];
-    var parts = location.hostname.split('.');
-    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
-    document.cookie.split(';').forEach(function (c) {
-      var name = c.split('=')[0].trim();
-      if (!/^(_fbp|_fbc|_rdt_)/.test(name)) return;
-      hosts.forEach(function (h) {
-        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=' + h;
-      });
-      document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
-    });
-  }
+  function clearMarketingCookies() { deleteCookies(/^(_fbp|_fbc|_rdt_)/); }
   function applyMarketing(marketing) {
     marketingOn = marketing && !gpcOn();
     if (marketingOn) {
