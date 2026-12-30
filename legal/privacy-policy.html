@@ -71,7 +71,7 @@
     <div class="article-hero-img policy-gradient policy-gradient--legal" role="img" aria-label="Data privacy and security"></div>
     <div class="article-hero-body">
       <div class="article-meta">
-        <span class="article-date">Last updated: 23 December 2026</span>
+        <span class="article-date">Last updated: 30 December 2026</span>
       </div>
       <h1 class="article-hero-title">Privacy Policy</h1>
     </div>
@@ -146,7 +146,7 @@
   <li>The ad and link tags that brought you to the page (the <code>utm_</code> values in the link you followed, for example which ad you clicked), the page you joined on, and the domain of the website that sent you there</li>
   <li>The country your connection comes from, as worked out by Cloudflare</li>
 </ul>
-<p>We use this to email you about the launch of Clarus Health and to count which ads and links bring people to the waitlist. We do not store your IP address or details of your device with your sign-up. The list is stored with Cloudflare, which hosts this website, and our emails to you are sent through our email service, Zoho Campaigns. We keep your email address until Clarus Health launches, or until you unsubscribe or ask us to delete it by writing to <a href="mailto:contact@adarna.us">contact@adarna.us</a>, whichever comes first. We do not sell it.</p>
+<p>We use this to email you about the launch of Clarus Health and to count which ads and links bring people to the waitlist. If you allowed marketing cookies, the Meta Pixel and the Reddit Pixel also tell Meta and Reddit that a sign-up happened, without your email address (see <a href="/legal/privacy-policy#cookies">section 7</a>). We do not store your IP address or details of your device with your sign-up. The list is stored with Cloudflare, which hosts this website, and our emails to you are sent through our email service, Zoho Campaigns. We keep your email address until Clarus Health launches, or until you unsubscribe or ask us to delete it by writing to <a href="mailto:contact@adarna.us">contact@adarna.us</a>, whichever comes first. We do not sell it.</p>
 
 <div class="article-divider"></div>
 
@@ -224,7 +224,7 @@
 <ul>
   <li><strong>Essential (always on):</strong> Required for the website to work and to remember the cookie choice you made. These do not track you and cannot be switched off. This includes our own consent cookie, <code>aura_cookie_consent</code>, which stores only your preference and the date you gave it, and expires after 180 days.</li>
   <li><strong>Analytics (off until you allow it):</strong> Google Analytics 4, used to understand which pages are read, how visitors move through the site, and what we should improve. This sets Google's <code>_ga</code> cookies. If you do not consent, the Google Analytics script is never loaded and these cookies are never created.</li>
-  <li><strong>Marketing (off until you allow it):</strong> Reserved for measuring the performance of campaigns. <strong>We do not currently run any advertising or marketing cookies.</strong> The category exists so that, if we ever do, it stays under your control and off by default.</li>
+  <li><strong>Marketing (off until you allow it):</strong> the Meta Pixel and the Reddit Pixel, on the Clarus Health waitlist page (<a href="/clarus">adarna.us/clarus</a>) only. If you allow marketing, they tell Meta and Reddit that you visited the page and whether you joined the waitlist, along with details of your browser and their own cookies (Meta's <code>_fbp</code> and Reddit's <code>_rdt_uuid</code>). We use this to see which ads bring sign-ups and to show our ads to people who may be interested. We do not send Meta or Reddit your email address, your name or any health information. If you do not allow marketing, neither pixel is loaded.</li>
 </ul>
 
 <h3>7.3 What analytics collects, and what it does not</h3>
@@ -232,7 +232,7 @@
 <p>We have deliberately limited what is sent. IP addresses are anonymised, advertising and personalisation signals are disabled unless you separately allow marketing, and we never send personal data to Google Analytics — no names, no email addresses, no message contents, and no health or wearable data. Where an interaction involves an email address, we record only that contact was initiated, never the address itself. Health data from the Clarus Health device is never part of website analytics.</p>
 
 <h3>7.4 Who receives this information</h3>
-<p>Analytics data is processed by Google as our analytics provider. It is used only to produce reports for us and is not sold. Marketing cookies, should we introduce them, would be disclosed here before being switched on.</p>
+<p>Analytics data is processed by Google as our analytics provider. It is used only to produce reports for us and is not sold. Meta and Reddit process pixel data under their own privacy policies: <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">facebook.com/privacy/policy</a> and <a href="https://www.reddit.com/policies/privacy-policy" target="_blank" rel="noopener">reddit.com/policies/privacy-policy</a>.</p>
 
 <h3>7.5 How to change or withdraw your consent</h3>
 <p>You can change your mind at any time, for any reason:</p>
@@ -255,6 +255,7 @@
   <li><strong>Right to grievance redressal:</strong> Lodge a complaint with us or with the relevant data protection authority</li>
 </ul>
 <p>To exercise any of these rights, please contact us at <a href="mailto:contact@adarna.us">contact@adarna.us</a>. We will respond to your request within 30 days.</p>
+<p>Under some US state laws, such as California's, letting the Meta and Reddit pixels run can count as "sharing" personal information for cross-context behavioural advertising. They run only if you allow marketing cookies, and you can turn that off at any time in Cookie Settings. We also treat a Global Privacy Control signal from your browser as a choice to keep marketing off.</p>
 
 <div class="article-divider"></div>
 
@@ -413,8 +414,8 @@
     requestAnimationFrame(raf);
   </script>
   <!-- Cookie consent + analytics -->
-  <script src="/assets/js/analytics-config.js?v=1"></script>
-  <script src="/assets/js/consent.js?v=1" defer></script>
+  <script src="/assets/js/analytics-config.js?v=2"></script>
+  <script src="/assets/js/consent.js?v=2" defer></script>
   <script src="/assets/js/festive.js?v=15" defer></script>
 </body>
 </html>

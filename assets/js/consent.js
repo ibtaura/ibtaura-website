@@ -6,6 +6,11 @@
  *   consent is granted, so nothing is loaded and no cookie is written.
  * - Consent Mode v2 defaults are declared up-front, so if/when GA does
  *   load it already knows what it is and is not allowed to store.
+ * - The Meta and Reddit pixels load only on the pages in pixelPaths
+ *   (the /clarus waitlist page), only after "Marketing" consent, and
+ *   never when the browser sends Global Privacy Control. They send a
+ *   page visit and, on a waitlist sign-up, one sign-up event: no email
+ *   address, no form contents and no health data.
  */
 (function () {
   'use strict';
@@ -96,6 +101,75 @@
     });
   }
 
+  /* ---------------- Meta and Reddit pixels (marketing, opt-in) ------ */
+  var META_ID = CFG.metaPixelId || '';
+  var REDDIT_ID = CFG.redditPixelId || '';
+  var PIXEL_PATHS = CFG.pixelPaths || [];
+  var pixelsLoaded = false;
+  var marketingOn = false;
+
+  function gpcOn() {
+    try { return navigator.globalPrivacyControl === true; } catch (e) { return false; }
+  }
+  function onPixelPage() {
+    var p = location.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+    return PIXEL_PATHS.indexOf(p) !== -1;
+  }
+  function loadPixels() {
+    if (pixelsLoaded || !onPixelPage()) return;
+    pixelsLoaded = true;
+    if (/^\d+$/.test(META_ID)) {
+      /* Meta Pixel base code; autoConfig off, so it sends no button clicks or page metadata */
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('set', 'autoConfig', false, META_ID);
+      window.fbq('init', META_ID);
+      window.fbq('track', 'PageView');
+    }
+    if (/^(a2|t2)_[a-z0-9]+$/i.test(REDDIT_ID)) {
+      /* Reddit Pixel base code */
+      !function(w,d){if(!w.rdt){var p=w.rdt=function(){p.sendEvent?
+      p.sendEvent.apply(p,arguments):p.callQueue.push(arguments)};p.callQueue=[];
+      var t=d.createElement('script');t.src='https://www.redditstatic.com/ads/pixel.js';
+      t.async=!0;var s=d.getElementsByTagName('script')[0];
+      s.parentNode.insertBefore(t,s)}}(window,document);
+      window.rdt('init', REDDIT_ID);
+      window.rdt('track', 'PageVisit');
+    }
+  }
+  function clearMarketingCookies() {
+    var hosts = [location.hostname, '.' + location.hostname];
+    var parts = location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^(_fbp|_fbc|_rdt_)/.test(name)) return;
+      hosts.forEach(function (h) {
+        document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=' + h;
+      });
+      document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+    });
+  }
+  function applyMarketing(marketing) {
+    marketingOn = marketing && !gpcOn();
+    if (marketingOn) {
+      loadPixels();
+      if (pixelsLoaded && window.fbq) { try { window.fbq('consent', 'grant'); } catch (e) {} }
+    } else {
+      if (pixelsLoaded && window.fbq) { try { window.fbq('consent', 'revoke'); } catch (e) {} }
+      clearMarketingCookies();
+    }
+  }
+  /* Called by the waitlist form after a successful sign-up. Sends no personal data. */
+  window.auraPixelSignup = function () {
+    if (!marketingOn || !pixelsLoaded) return;
+    try { if (window.fbq) window.fbq('track', 'Lead'); } catch (e) {}
+    try { if (window.rdt) window.rdt('track', 'SignUp'); } catch (e) {}
+  };
+
   function applyConsent(c, opts) {
     var analytics = !!(c && c.analytics);
     var marketing = !!(c && c.marketing);
@@ -112,6 +186,7 @@
     } else if (opts && opts.withdrawn) {
       clearAnalyticsCookies();
     }
+    applyMarketing(marketing);
     document.documentElement.setAttribute('data-consent-analytics', analytics ? '1' : '0');
   }
 
@@ -193,7 +268,7 @@
     hostEl = h('span', { class: 'acw-host' },
       '<button type="button" class="announcement-cta acw-trigger" aria-expanded="false" aria-controls="acw-panel">Manage cookies &rsaquo;</button>' +
       '<div class="acw-panel" id="acw-panel" role="dialog" aria-label="Cookie consent">' +
-        '<p class="acw-text">We use cookies to keep the site working and, with your permission, to understand how visitors use it. ' +
+        '<p class="acw-text">We use cookies to keep the site working and, with your permission, to understand how visitors use it and measure our ads. ' +
         '<a href="/legal/privacy-policy#cookies" class="acw-link">Cookie policy</a></p>' +
         '<div class="acw-actions">' +
           '<button type="button" class="acb-btn acb-btn-primary" data-act="accept">Accept all</button>' +
@@ -334,7 +409,7 @@
         'You can change these choices at any time from “Manage cookies” at the top of the page, or “Cookie Settings” in the footer.</p>' +
         row('acm-essential', 'Essential', 'Required for the site to function — security and your cookie choice. Always on.', true, true) +
         row('acm-analytics', 'Analytics', 'Google Analytics, so we can see which pages are useful and improve them. Nothing is loaded until you allow it.', !!c.analytics, false) +
-        row('acm-marketing', 'Marketing', 'Would allow measuring campaign performance. We do not run advertising cookies today.', !!c.marketing, false) +
+        row('acm-marketing', 'Marketing', 'Meta and Reddit pixels, on the Clarus waitlist page only. They show us which of our ads lead to sign-ups and help Meta and Reddit show our ads to people who may be interested. Nothing loads until you allow it.', !!c.marketing, false) +
         '<div class="acm-actions">' +
           '<button type="button" class="acb-btn acb-btn-ghost" data-act="reject">Reject non-essential</button>' +
           '<button type="button" class="acb-btn acb-btn-ghost" data-act="save">Save preferences</button>' +
