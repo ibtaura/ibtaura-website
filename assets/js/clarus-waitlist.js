@@ -176,7 +176,12 @@ document.querySelectorAll('.feature-scroll').forEach(function (row) {
       cache: 'no-store'
     }).then(function (res) {
       setSending(false);
-      if (res.ok) { joined(v); return; }
+      if (res.ok) {
+        // Tells the Meta and Reddit pixels a sign-up happened, only if the visitor allowed marketing (consent.js). No email is sent.
+        if (window.auraPixelSignup) window.auraPixelSignup();
+        joined(v);
+        return;
+      }
       if (res.status === 400) { showError(); input.focus(); return; }
       sendError.hidden = false;
     }).catch(function () {
